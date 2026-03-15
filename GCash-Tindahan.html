@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>GCash Agent Tracker</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+padding:15px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin-top:10px;
+font-size:16px;
+}
+
+button{
+background:#00a86b;
+color:white;
+border:none;
+font-weight:bold;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-bottom:20px;
+}
+
+.card{
+background:#fafafa;
+padding:10px;
+border-radius:8px;
+text-align:center;
+}
+
+.card b{
+display:block;
+font-size:14px;
+}
+
+.history{
+margin-top:20px;
+}
+
+ul{
+padding-left:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>GCash Tracker</h2>
+
+<div class="dashboard">
+
+<div class="card">
+<b>Transactions</b>
+<span id="totalTrans">0</span>
+</div>
+
+<div class="card">
+<b>Profit Today</b>
+<span id="profitToday">₱0</span>
+</div>
+
+<div class="card">
+<b>Cash-In</b>
+<span id="cashin">₱0</span>
+</div>
+
+<div class="card">
+<b>Cash-Out</b>
+<span id="cashout">₱0</span>
+</div>
+
+</div>
+
+<label>Amount</label>
+<input type="number" id="amount" autofocus>
+
+<label>Type</label>
+<select id="type">
+<option>Cash-In</option>
+<option>Cash-Out</option>
+</select>
+
+<label>Charge</label>
+<input type="text" id="charge" readonly>
+
+<button onclick="submitData()">Submit</button>
+
+<div class="history">
+
+<h3>Recent Transactions</h3>
+
+<ul id="history"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+const WEBAPP_URL="PASTE_WEBAPP_URL_HERE"
+
+let transactions=[]
+
+document.getElementById("amount").addEventListener("input",calculateCharge)
+
+function calculateCharge(){
+
+let a=parseInt(amount.value)
+
+let charge=0
+
+if(a<=100) charge=5
+else if(a<=500) charge=10
+else if(a<=999) charge=15
+else if(a==1000) charge=20
+else if(a<=1100) charge=25
+else if(a<=1500) charge=30
+else if(a<=1999) charge=35
+else if(a==2000) charge=40
+else if(a<=2100) charge=45
+else if(a<=2500) charge=50
+else if(a<=2999) charge=55
+else if(a==3000) charge=60
+else if(a<=3100) charge=65
+else if(a<=3500) charge=70
+else if(a<=3999) charge=75
+else if(a==4000) charge=80
+else if(a<=4100) charge=85
+else if(a<=4500) charge=90
+else if(a<=4999) charge=95
+else if(a==5000) charge=100
+else if(a<=5100) charge=105
+else if(a<=5500) charge=110
+else if(a<=5999) charge=115
+else if(a==6000) charge=120
+else if(a<=6100) charge=125
+else if(a<=6500) charge=130
+else if(a<=6999) charge=135
+else if(a==7000) charge=140
+else if(a<=7100) charge=145
+else if(a<=7500) charge=150
+else if(a<=7999) charge=155
+else if(a==8000) charge=160
+else if(a<=8100) charge=165
+else if(a<=8500) charge=170
+else if(a<=8999) charge=175
+else if(a==9000) charge=180
+else if(a<=9100) charge=185
+else if(a<=9500) charge=190
+else if(a<=9999) charge=195
+else if(a==10000) charge=200
+
+document.getElementById("charge").value=charge
+
+}
+
+function submitData(){
+
+let amount=document.getElementById("amount").value
+let type=document.getElementById("type").value
+let charge=document.getElementById("charge").value
+
+if(amount==""){
+alert("Enter amount")
+return
+}
+
+let now=new Date()
+
+let date=now.toLocaleDateString()
+let time=now.toLocaleTimeString()
+
+fetch(WEBAPP_URL,{
+method:"POST",
+body:JSON.stringify({
+date:date,
+time:time,
+type:type,
+amount:amount,
+charge:charge
+})
+})
+
+transactions.unshift({
+amount,
+type,
+charge,
+time
+})
+
+updateDashboard()
+updateHistory()
+
+document.getElementById("amount").value=""
+document.getElementById("charge").value=""
+document.getElementById("amount").focus()
+
+}
+
+function updateDashboard(){
+
+let total=transactions.length
+let profit=0
+let cashin=0
+let cashout=0
+
+transactions.forEach(t=>{
+
+profit+=parseInt(t.charge)
+
+if(t.type=="Cash-In") cashin+=parseInt(t.amount)
+if(t.type=="Cash-Out") cashout+=parseInt(t.amount)
+
+})
+
+totalTrans.innerText=total
+profitToday.innerText="₱"+profit
+cashin.innerText="₱"+cashin
+cashout.innerText="₱"+cashout
+
+}
+
+function updateHistory(){
+
+let list=document.getElementById("history")
+
+list.innerHTML=""
+
+transactions.slice(0,10).forEach(t=>{
+
+let li=document.createElement("li")
+
+li.innerText=t.time+" | "+t.type+" ₱"+t.amount+" (+₱"+t.charge+")"
+
+list.appendChild(li)
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
